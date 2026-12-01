@@ -284,6 +284,12 @@
       "source": "./skills/zz-code-recon",
       "description": "Deep architectural context building for security audits and codebase reconnaissance",
       "category": "Security"
+    },
+    {
+      "name": "vet402-check",
+      "source": "./skills/vet402-check",
+      "description": "Call vet402 before paying x402 endpoints: read public delivery records and ALLOW/WARN/BLOCK. Use for Solana agentic payments, pay.sh, and off-registry x402 URLs.",
+      "category": "Security"
     }
   ]
 }
