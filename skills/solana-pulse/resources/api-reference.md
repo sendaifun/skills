@@ -1,13 +1,13 @@
 # Solana Pulse API Reference
 
-Base URL: `https://solana-pulse-gateway-1021990235790.us-central1.run.app`
+Base URL: `https://solana.pulsegateway.dev`
 
 - HTTP: `POST /api/tools/<name>` with a JSON body of inputs.
 - MCP: Streamable HTTP at `/mcp`, `tools/call` with the tool name.
-- Live docs for every input and output: `GET /api/tools/<name>`. Ready-to-run input: `GET /api/tools/<name>/example`.
+- Live docs for every input and output, with a ready-to-run `example`: `GET /api/tools/<name>`. All tools: `GET /api/tools`.
 - `network` is optional on every tool: `"mainnet-beta"` (default) or `"devnet"`.
 
-Prices: 25 free calls per tool per day per caller, then $0.01 USDC per call ($0.02 for `check_tx`, `tx_matches`, `token_safety`) via x402 on Solana. Failed calls are never charged.
+Prices: 25 free calls per tool per day per caller, then per call in USDC via x402 on Solana or Base: $0.005 `token_safety`, `find_token`; $0.01 `send_check`, `check_address`, `read_transaction`; $0.02 `read_wallet`, `check_tx`, `tx_matches`; $0.05 `rug_check`, `token_traders`. Failed calls are never charged.
 
 ## check_tx
 
@@ -26,7 +26,6 @@ Dry-runs a transaction on mainnet and reports what it would do.
 | `balance_changes[]` | `{ wallet, is_you, token, symbol, before, after, change, raw_change, decimals }` | Every wallet's SOL and token changes; negative `change` means the wallet loses it |
 | `steps[]` | object[] | Every instruction, decoded |
 | `fee` | object | Base, priority and total fee; compute unit limit and price |
-| `simulation` | `{ worked, error, compute_used, logs, error_explained }` | The raw dry run, with failures explained |
 
 ## tx_matches
 
@@ -56,24 +55,37 @@ Confirms a transfer or swap does exactly what was asked.
 | Input | Type | Notes |
 |-------|------|-------|
 | `token` | mint address | Resolve tickers with `find_token` first |
+| `quick` | boolean | Optional; skips the slower checks |
 
 | Output | Type | Meaning |
 |--------|------|---------|
 | `verdict` | `"SAFE"` \| `"CAUTION"` \| `"AVOID"` | AVOID: a check failed. CAUTION: a warning. SAFE: no warnings |
 | `summary` | string | The verdict explained |
-| `about` | object | symbol, decimals, supply, token program, who can mint / freeze, Token-2022 extensions, price, liquidity, holders, top-10 share, creator and its launch count |
-| `checks[]` | `{ name, result, detail, source }` | sell_test, liquidity_pull, creator_history, insiders, metadata, verified, mint_authority, freeze_authority, extension:<name>, ...; `source`: on-chain, jupiter, rugcheck, simulation |
+| `rug_chance` | `{ level: "high", reasons }` \| null | Set only when the known rug signs are present |
+| `about` | object | symbol, decimals, supply, token program, who can mint / freeze, Token-2022 extensions, price, liquidity, holders, top-10 share, creator and its launch count, whether metadata can change |
+
+## send_check
+
+| Input | Type | Notes |
+|-------|------|-------|
+| `to` | address | Where the money is going |
+| `token` | `"SOL"` or mint address | Optional, default `"SOL"`; what is being sent |
+| `amount` | string (decimal) | Optional; catches more decimals than the token has |
+| `from` | wallet address | Optional; lets it spot lookalikes of addresses this wallet paid before |
+
+| Output | Type | Meaning |
+|--------|------|---------|
+| `verdict` | `"OK"` \| `"REVIEW"` \| `"BLOCK"` | BLOCK: the money can't reach someone who can use it, or the address imitates one paid before |
+| `kind` | string | What the address is |
+| `checks[]` | `{ name, result, detail, source }` | Each reason |
 
 ## Other tools
 
 | Tool | Use it to | Inputs |
 |------|-----------|--------|
 | `find_token` | Get the real mint behind a ticker (copycats reuse tickers) | `name` |
-| `convert` | Turn "5 USDC" into raw units with the real decimals | `token`, `amount`, `to?` |
-| `token_account` | Find the recipient's token account for a token | `wallet`, `token` |
-| `explain_tx` | Explain a landed or failed transaction | `tx_id` |
-| `why_failed` | Explain an error and the fix before retrying | `error`, `program?` |
-| `fee` | Priority fee in micro-lamports per compute unit, and the total in SOL | `tx?` |
-| `blockhash` | A fresh blockhash and how long it has left | none |
-| `wallet`, `balance`, `tokens`, `history` | Read what a wallet holds and did | `wallet`, plus `how_many?` |
-| `whats_this` | Identify an address before sending to it | `address` |
+| `check_address` | Identify an address: wallet, program, token, how busy, known names | `address` |
+| `read_transaction` | Read what a landed or failed transaction really did | `signature` |
+| `read_wallet` | A wallet's recent money moves and warning signs | `wallet`, `how_many?`, `before?` |
+| `rug_check` | Full written rug check of a token | `token`, `quick?`, `insiders?`, `trades?`, `hours?` |
+| `token_traders` | Who traded a token from launch: snipers, insiders, sellers | `token`, `pool?`, `hours?`, `max_trades?`, `how_many?` |

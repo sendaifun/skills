@@ -7,7 +7,7 @@
 // "ask":  check_tx said REVIEW; show the reasons to a person before signing.
 // "stop": MISMATCH or BLOCK; don't sign.
 
-const PULSE = process.env.PULSE_URL ?? "https://solana-pulse-gateway-1021990235790.us-central1.run.app";
+const PULSE = process.env.PULSE_URL ?? "https://solana.pulsegateway.dev";
 
 export type Expected =
   | { action?: "transfer"; token: string; amount: string; to: string; from?: string }
@@ -47,7 +47,7 @@ export async function gate(tx: string, expected?: Expected): Promise<Decision> {
 
 // Try it: node gate.ts   (uses Pulse's own live example transaction)
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const example = await (await fetch(`${PULSE}/api/tools/tx_matches/example`)).json();
-  const { tx, expected } = example.arguments;
+  const doc = await (await fetch(`${PULSE}/api/tools/tx_matches`)).json();
+  const { tx, expected } = doc.example;
   console.log(await gate(tx, expected));
 }

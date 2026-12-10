@@ -246,7 +246,7 @@
     {
       "name": "solana-pulse",
       "source": "./skills/solana-pulse",
-      "description": "Check a Solana transaction before an AI agent signs it: dry run with OK/REVIEW/BLOCK and every balance change, match it to the user's request, and vet tokens. MCP, HTTP or Agent Kit plugin; free daily calls, then x402.",
+      "description": "Check a Solana transaction before an AI agent signs it: dry run with OK/REVIEW/BLOCK and every balance change, match it to the user's request, vet tokens and check send addresses. MCP, HTTP or the solana-pulse client; free daily calls, then x402.",
       "category": "Security"
     },
     {
