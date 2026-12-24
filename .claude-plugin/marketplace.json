@@ -30,7 +30,7 @@
     {
       "name": "carbium",
       "source": "./skills/carbium",
-      "description": "Full-stack Solana infrastructure — bare-metal RPC, Standard WebSocket pubsub, gRPC Full Block streaming, DEX aggregation via CQ1 engine, gasless swaps, and MEV-protected execution via Jito bundling",
+      "description": "Solana RPC, DAS, WebSocket, Yellowstone gRPC, webhooks, and a Quote API and router that return an unsigned transaction for the user's own wallet",
       "category": "Infrastructure"
     },
     {
